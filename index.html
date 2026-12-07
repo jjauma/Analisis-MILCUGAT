@@ -384,18 +384,19 @@ function costeDualCard(loc){
   const fd = v => (v>=0?'+':'')+fmt(Math.round(v));
   const fn = (v,i)=> i<0 ? fe(v) : fe(v)+(e.fw_nomina_estimada[i]?'*':'');
   const V=sum('fw_vendes',0,n), O=sum('fw_c_op',0,n), C=sum('fw_c_contable',0,n);
+  // Sala = camareros + encargados + dirección (una sola línea; cada uno sigue con su tarifa)
+  const hSala = e.fw_h_sala.map((v,i)=>(v||0)+((e.fw_h_dir||[])[i]||0));
+  const cSala = e.fw_c_op_sala.map((v,i)=>(v||0)+((e.fw_c_op_dir||[])[i]||0));
   const hdr = fl.map(f=>`<th>fw${f}</th>`).join('');
   html += `<div style="overflow-x:auto;margin-top:8px"><table class="dtbl" style="font-size:9px;white-space:nowrap"><thead><tr>
       <th style="${stk}">Concepto</th><th class="tot-col">Acum.</th>${hdr}</tr></thead><tbody>
     ${row('Ventas netas (€)', e.fw_vendes, fe, {tot:V})}
     <tr><td colspan="${n+2}" style="text-align:left;font-weight:700;color:var(--sub);padding:4px 6px;background:rgba(0,0,0,.04)">OPERATIVO · horas trabajadas × tarifa por rol</td></tr>
     ${row('Horas cocina', e.fw_h_cocina, fh, {tot:sum('fw_h_cocina',0,n)})}
-    ${row('Horas sala', e.fw_h_sala, fh, {tot:sum('fw_h_sala',0,n)})}
-    ${row('Horas dirección', e.fw_h_dir, fh, {tot:sum('fw_h_dir',0,n)})}
+    ${row('Horas sala (incl. encargados y dirección)', hSala, fh, {tot:sum('fw_h_sala',0,n)+sum('fw_h_dir',0,n)})}
     ${sum('fw_h_media',0,n)>0 ? row('Horas sin rol (tarifa media)', e.fw_h_media, fh, {tot:sum('fw_h_media',0,n)}) : ''}
     ${row('Coste cocina (€)', e.fw_c_op_cocina, fe, {tot:sum('fw_c_op_cocina',0,n)})}
-    ${row('Coste sala (€)', e.fw_c_op_sala, fe, {tot:sum('fw_c_op_sala',0,n)})}
-    ${row('Coste dirección (€)', e.fw_c_op_dir, fe, {tot:sum('fw_c_op_dir',0,n)})}
+    ${row('Coste sala (€)', cSala, fe, {tot:sum('fw_c_op_sala',0,n)+sum('fw_c_op_dir',0,n)})}
     ${row('Coste operativo (€)', e.fw_c_op, fe, {tot:O, bold:true})}
     ${row('Ratio operativo (%)', e.fw_r_op, fr, {tot:r(O,V), bold:true})}
     <tr><td colspan="${n+2}" style="text-align:left;font-weight:700;color:var(--sub);padding:4px 6px;background:rgba(0,0,0,.04)">CONTABLE · nómina real repartida por días</td></tr>
